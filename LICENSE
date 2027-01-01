@@ -1,0 +1,46 @@
+ChipLab · 计算机组成实验室
+许可范围 / License scope
+
+Required Notice: ChipLab · 计算机组成实验室
+
+1. Software — PolyForm Noncommercial License 1.0.0
+   https://polyformproject.org/licenses/noncommercial/1.0.0
+   LICENSES/PolyForm-Noncommercial-1.0.0.txt
+
+The original ChipLab software, including its original source code, executable
+code, scripts, assembly examples and original HDL source, is licensed under
+the PolyForm Noncommercial License 1.0.0. This applies to the project's own
+contributions only. Pass along the terms or their URL and the Required Notice
+line above when distributing the covered software.
+
+2. Documentation and artwork — CC BY-NC 4.0
+   https://creativecommons.org/licenses/by-nc/4.0/
+   LICENSES/CC-BY-NC-4.0.txt
+
+The project's original explanatory text, tutorials, illustrations and original
+3D artwork are licensed under Creative Commons Attribution-NonCommercial 4.0
+International. Attribute them to ChipLab, retain supplied notices, identify
+the source and license, and indicate changes. The software, including code
+examples in the documentation, remains under section 1 above.
+
+3. Other material
+
+Only material that the project is authorized to license is covered. Third-party
+materials, teaching templates, externally supplied circuits, foundry data,
+standard-cell content and third-party portions of generated files or screenshots
+are excluded. Their own terms apply. See THIRD_PARTY_NOTICES.md.
+No separate permission to use a trademark or represent endorsement is given.
+
+中文导读
+
+ChipLab 有权授权的原创程序、脚本、汇编示例与硬件描述代码采用
+PolyForm Noncommercial License 1.0.0。分发时附带许可条款或许可网址，
+并保留本文件上方的 Required Notice 行。
+
+项目有权授权的原创说明文字、教程、插图和三维美术作品采用 CC BY-NC 4.0。
+分享时请署名 ChipLab，注明来源和协议，保留已有声明，标明所做修改。
+文档中的代码示例适用软件许可。
+
+学校提供的电路底版、外部资料、工艺库、第三方组件和相应衍生内容中的
+第三方部分另按各自条款处理。具体范围见 THIRD_PARTY_NOTICES.md。
+请以随附许可原文为准。

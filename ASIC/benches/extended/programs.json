@@ -1,0 +1,700 @@
+[
+  {
+    "title": "\u4E2D\u65AD\u4E0E\u7CBE\u786E\u6062\u590D",
+    "Source": ".irq 3, IP7\n.wait 2\nli $t0, 21\nli $t1, 4\nbeq $t1, $t1, take  # \u8DF3\u8F6C\u540E\u7684 PC \u5E94\u5199\u5165 EPC\nsw $zero, 4($zero)  # \u9519\u8BEF\u8DEF\u5F84\uFF0C\u4E0D\u5F97\u5199\u5165\ntake: sw $t0, 0($t1)\nlw $v0, 4($zero)\naddu $v1, $v0, $s0\n.kernel\nmfc0 $k0, Cause     # IP7 \u4FDD\u6301\u5230 eret \u65F6\u6559\u5B66\u8BBE\u5907\u5E94\u7B54\nmfc0 $k1, EPC\naddiu $s0, $s0, 1\neret",
+    "cycles": [
+      14,
+      33
+    ],
+    "retired": 10,
+    "accesses": 2,
+    "exceptions": [
+      {
+        "Code": 0,
+        "Pc": 12304,
+        "Return": 12304,
+        "Vector": 3217032192,
+        "Bad": 0
+      }
+    ]
+  },
+  {
+    "title": "TLB \u7F3A\u5931\u4E0E\u91CD\u8BD5",
+    "Source": ".wait 2\nli $t0, 0x1204\nli $t1, 42\nlui $t2, 1\nori $t2, $t2, 0xFC01\nmtc0 $t2, Status    # VM=1\uFF0C\u5F00\u542F\u6570\u636E\u5730\u5740\u8F6C\u6362\nsw $t1, 0($t0)      # \u9996\u6B21\u7F3A\u5931\uFF0C\u586B\u8868\u540E\u91CD\u8BD5\nlw $v0, 0($t0)\ntlbp\nmfc0 $s1, Index     # \u9875 0x12 \u6620\u5230\u7B2C 2 \u7EC4\ntlbr\nmfc0 $s2, EntryLo\n.kernel\nmfc0 $k0, BadVAddr  # 0x1204\nmfc0 $k1, EPC       # \u6B63\u597D\u6307\u5411\u51FA\u9519\u7684 sw\nli $s0, 0x0307      # PFN=3\uFF0CD=V=G=1\nmtc0 $s0, EntryLo\ntlbwr               # EntryHi \u7684 VPN \u5728\u5F02\u5E38\u65F6\u81EA\u52A8\u586B\u5199\neret",
+    "cycles": [
+      22,
+      56
+    ],
+    "retired": 17,
+    "accesses": 2,
+    "exceptions": [
+      {
+        "Code": 3,
+        "Pc": 12308,
+        "Return": 12308,
+        "Vector": 2147483648,
+        "Bad": 4612
+      }
+    ]
+  },
+  {
+    "title": "\u6EA2\u51FA\u4E0E\u4E0D\u6EA2\u51FA",
+    "Source": "lui $t1, 0x7fff\nori $t1, $t1, 0xffff\nli $t2, 1\naddu $t0, $t1, $t2\nadd $s0, $t1, $t2   # Ov\uFF0C\u4E0D\u80FD\u5199\u56DE $s0\nsub $s1, $t2, $t2\naddi $v0, $s1, 42\n.kernel\nmfc0 $k0, Cause\nmfc0 $k1, EPC\naddiu $k1, $k1, 4   # \u7531\u8F6F\u4EF6\u51B3\u5B9A\u8DF3\u8FC7\u8FD9\u6761\u6307\u4EE4\nmtc0 $k1, EPC\neret",
+    "cycles": [
+      12,
+      31
+    ],
+    "retired": 11,
+    "accesses": 0,
+    "exceptions": [
+      {
+        "Code": 12,
+        "Pc": 12304,
+        "Return": 12304,
+        "Vector": 2147484032,
+        "Bad": 0
+      }
+    ]
+  },
+  {
+    "title": "\u63E1\u624B\u3001\u7B49\u5F85\u4E0E\u8F6C\u53D1",
+    "Source": ".wait 3\nli $t0, 20\nli $t1, 33\nsw $t1, 0($t0)\nlw $t2, 0($t0)\nsw $t2, 4($t0)\nlw $s0, 4($t0)\naddu $v0, $s0, $t1",
+    "cycles": [
+      19,
+      24
+    ],
+    "retired": 7,
+    "accesses": 4,
+    "exceptions": []
+  },
+  {
+    "title": "TLB \u7684\u4E24\u8DEF\u66FF\u6362",
+    "Source": "li $t0, 0x1001\nmtc0 $t0, EntryHi\nli $t1, 0x0206\nmtc0 $t1, EntryLo\ntlbwr\nli $t2, 0x1401\nmtc0 $t2, EntryHi\nli $t1, 0x0306\nmtc0 $t1, EntryLo\ntlbwr\nlui $s0, 1\nori $s0, $s0, 0xfc01\nmtc0 $s0, Status\nsw $t0, 0x1000($zero) # \u89E6\u78B0\u7B2C 0 \u8DEF\uFF0C\u4E0B\u4E00\u6B21\u6DD8\u6C70\u7B2C 1 \u8DEF\nli $t3, 0x1801\nmtc0 $t3, EntryHi\nli $t1, 0x0406\nmtc0 $t1, EntryLo\ntlbwr\nmtc0 $t2, EntryHi\ntlbp\nmfc0 $v0, Index       # bit31=1\uFF0C\u7B2C\u4E8C\u4E2A\u865A\u9875\u5DF2\u88AB\u66FF\u6362\nlw $v1, 0x1000($zero)",
+    "cycles": [
+      23,
+      66
+    ],
+    "retired": 23,
+    "accesses": 2,
+    "exceptions": []
+  },
+  {
+    "title": "\u5F02\u5E38\u5206\u6D3E\u4E0E BadVAddr",
+    "Source": "li $t0, 17\nsw $t0, 1($zero)\nlw $s0, 3($zero)\nsyscall\nbreak\n.word 0xffffffff\nlw $v0, 0($zero)\n.kernel\naddiu $s1, $s1, 1\nmfc0 $s2, BadVAddr\nmfc0 $k0, Cause\nmfc0 $k1, EPC\naddiu $k1, $k1, 4\nmtc0 $k1, EPC\neret",
+    "cycles": [
+      42,
+      136
+    ],
+    "retired": 37,
+    "accesses": 1,
+    "exceptions": [
+      {
+        "Code": 5,
+        "Pc": 12292,
+        "Return": 12292,
+        "Vector": 2147484032,
+        "Bad": 1
+      },
+      {
+        "Code": 4,
+        "Pc": 12296,
+        "Return": 12296,
+        "Vector": 2147484032,
+        "Bad": 3
+      },
+      {
+        "Code": 8,
+        "Pc": 12300,
+        "Return": 12300,
+        "Vector": 2147484032,
+        "Bad": 3
+      },
+      {
+        "Code": 9,
+        "Pc": 12304,
+        "Return": 12304,
+        "Vector": 2147484032,
+        "Bad": 3
+      },
+      {
+        "Code": 10,
+        "Pc": 12308,
+        "Return": 12308,
+        "Vector": 2147484032,
+        "Bad": 3
+      }
+    ]
+  },
+  {
+    "title": "IRQ-before-store",
+    "Source": ".irq 1, IP3\n.wait 3\nli $t0,15\nsw $t0,16($zero)\nlw $v0,16($zero)\n.kernel\nmfc0 $k0, Cause\nmfc0 $k1, EPC\naddiu $s0, $s0, 1\neret",
+    "cycles": [
+      13,
+      30
+    ],
+    "retired": 7,
+    "accesses": 2,
+    "exceptions": [
+      {
+        "Code": 0,
+        "Pc": 12292,
+        "Return": 12292,
+        "Vector": 3217032192,
+        "Bad": 0
+      }
+    ]
+  },
+  {
+    "title": "IRQ-after-store",
+    "Source": ".irq 2, IP6\n.wait 2\nli $t0,95\nsw $t0,16($zero)\nlw $v0,16($zero)\n.kernel\nmfc0 $k0, Cause\nmfc0 $k1, EPC\naddiu $s0, $s0, 1\neret",
+    "cycles": [
+      11,
+      28
+    ],
+    "retired": 7,
+    "accesses": 2,
+    "exceptions": [
+      {
+        "Code": 0,
+        "Pc": 12296,
+        "Return": 12296,
+        "Vector": 3217032192,
+        "Bad": 0
+      }
+    ]
+  },
+  {
+    "title": "IRQ-after-load",
+    "Source": ".irq 3, IP7\n.wait 1\nli $t0,24\nsw $t0,12($zero)\nlw $v0,12($zero)\nadd $t1,$v0,$v0\n.kernel\nmfc0 $k0, Cause\nmfc0 $k1, EPC\naddiu $s0, $s0, 1\neret",
+    "cycles": [
+      10,
+      27
+    ],
+    "retired": 8,
+    "accesses": 2,
+    "exceptions": [
+      {
+        "Code": 0,
+        "Pc": 12300,
+        "Return": 12300,
+        "Vector": 3217032192,
+        "Bad": 0
+      }
+    ]
+  },
+  {
+    "title": "IRQ-masked-two-lines",
+    "Source": ".irq 2, IP2, IP7\nli $t0,0xfc00\nmtc0 $t0,Status\nmfc0 $t1,Cause\nori $t0,$t0,1\nmtc0 $t0,Status\nli $s3,10\nli $s4,11\n.kernel\nmfc0 $k0, Cause\nmfc0 $k1, EPC\naddiu $s0, $s0, 1\neret",
+    "cycles": [
+      15,
+      51
+    ],
+    "retired": 15,
+    "accesses": 0,
+    "exceptions": [
+      {
+        "Code": 0,
+        "Pc": 12308,
+        "Return": 12308,
+        "Vector": 3217032192,
+        "Bad": 0
+      },
+      {
+        "Code": 0,
+        "Pc": 12312,
+        "Return": 12312,
+        "Vector": 3217032192,
+        "Bad": 0
+      }
+    ]
+  },
+  {
+    "title": "IRQ-mtc0-load-forward",
+    "Source": ".wait 1\nli $t0,0x1234\nsw $t0,0($zero)\nlw $v0,0($zero)\nmtc0 $v0,EPC\nmfc0 $k1,EPC\nmfc0 $k0,PRId",
+    "cycles": [
+      8,
+      18
+    ],
+    "retired": 6,
+    "accesses": 2,
+    "exceptions": []
+  },
+  {
+    "title": "signed-ov",
+    "Source": ".wait 2\nlui $t0,0x8000\nli $t1,1\nsub $s0,$t0,$t1\naddi $s1,$t0,-1\nadd $v0,$t0,$t1\n.kernel\nmfc0 $k0, Cause\nmfc0 $k1, EPC\naddiu $k1, $k1, 4\nmtc0 $k1, EPC\neret",
+    "cycles": [
+      15,
+      49
+    ],
+    "retired": 13,
+    "accesses": 0,
+    "exceptions": [
+      {
+        "Code": 12,
+        "Pc": 12296,
+        "Return": 12296,
+        "Vector": 2147484032,
+        "Bad": 0
+      },
+      {
+        "Code": 12,
+        "Pc": 12300,
+        "Return": 12300,
+        "Vector": 2147484032,
+        "Bad": 0
+      }
+    ]
+  },
+  {
+    "title": "fetch-adel",
+    "Source": "li $t0,0x3003\njr $t0\nli $s0,9\n.kernel\nmfc0 $k0,BadVAddr\nli $k1,0x3008\nmtc0 $k1,EPC\neret",
+    "cycles": [
+      8,
+      26
+    ],
+    "retired": 7,
+    "accesses": 0,
+    "exceptions": [
+      {
+        "Code": 4,
+        "Pc": 12291,
+        "Return": 12291,
+        "Vector": 2147484032,
+        "Bad": 12291
+      }
+    ]
+  },
+  {
+    "title": "IRQ-vs-young-fault",
+    "Source": ".irq 1, IP5\nli $t1,3\nsw $t1,1($zero)\nli $v0,11\n.kernel\nmfc0 $k0,Cause\nli $k1,0x2000\nbeq $k0,$k1,resume\nmfc0 $k1,EPC\naddiu $k1,$k1,4\nmtc0 $k1,EPC\nresume: eret",
+    "cycles": [
+      14,
+      46
+    ],
+    "retired": 13,
+    "accesses": 0,
+    "exceptions": [
+      {
+        "Code": 0,
+        "Pc": 12292,
+        "Return": 12292,
+        "Vector": 3217032192,
+        "Bad": 0
+      },
+      {
+        "Code": 5,
+        "Pc": 12292,
+        "Return": 12292,
+        "Vector": 2147484032,
+        "Bad": 1
+      }
+    ]
+  },
+  {
+    "title": "IRQ-at-jal",
+    "Source": ".irq 1, IP6\njal f\nli $t2,2\nj tail\nf: addiu $t3,$ra,4\njr $ra\ntail: addu $v0,$t2,$t3\n.kernel\nmfc0 $k0, Cause\nmfc0 $k1, EPC\naddiu $s0, $s0, 1\neret",
+    "cycles": [
+      10,
+      29
+    ],
+    "retired": 10,
+    "accesses": 0,
+    "exceptions": [
+      {
+        "Code": 0,
+        "Pc": 12300,
+        "Return": 12300,
+        "Vector": 3217032192,
+        "Bad": 0
+      }
+    ]
+  },
+  {
+    "title": "IRQ-at-branch-load",
+    "Source": ".irq 4, IP4\n.wait 3\nli $t0,5\nsw $t0,0($zero)\nlw $t1,0($zero)\nbeq $t1,$t0,yes\nsw $zero,0($zero)\nyes: lw $s1,0($zero)\n.kernel\nmfc0 $k0, Cause\nmfc0 $k1, EPC\naddiu $s0, $s0, 1\neret",
+    "cycles": [
+      18,
+      37
+    ],
+    "retired": 9,
+    "accesses": 3,
+    "exceptions": [
+      {
+        "Code": 0,
+        "Pc": 12308,
+        "Return": 12308,
+        "Vector": 3217032192,
+        "Bad": 0
+      }
+    ]
+  },
+  {
+    "title": "TLB-Index-Mod",
+    "Source": "li $t0,0x2101\nmtc0 $t0,EntryHi\nli $s0,5\nmtc0 $s0,Index\nli $s1,0x0a02\nmtc0 $s1,EntryLo\ntlbwi\nlui $t1,1\nmtc0 $t1,Status\nlw $t4,0x2100($zero)\nsw $t0,0x2100($zero)\ntlbp\nmfc0 $s2,Index\ntlbr\nmfc0 $s3,EntryLo\n.kernel\nmfc0 $k0, Cause\nmfc0 $k1, EPC\naddiu $k1, $k1, 4\nmtc0 $k1, EPC\neret",
+    "cycles": [
+      20,
+      63
+    ],
+    "retired": 19,
+    "accesses": 1,
+    "exceptions": [
+      {
+        "Code": 1,
+        "Pc": 12328,
+        "Return": 12328,
+        "Vector": 2147484032,
+        "Bad": 8448
+      }
+    ]
+  },
+  {
+    "title": "TLB-Invalid",
+    "Source": "li $t0,0x2101\nmtc0 $t0,EntryHi\nli $s0,5\nmtc0 $s0,Index\nli $s1,0x0d04\nmtc0 $s1,EntryLo\ntlbwi\nlui $t1,1\nmtc0 $t1,Status\nlw $t4,0x2100($zero)\nsw $t0,0x2100($zero)\n.kernel\nmfc0 $k0, Cause\nmfc0 $k1, EPC\naddiu $k1, $k1, 4\nmtc0 $k1, EPC\neret",
+    "cycles": [
+      21,
+      67
+    ],
+    "retired": 19,
+    "accesses": 0,
+    "exceptions": [
+      {
+        "Code": 2,
+        "Pc": 12324,
+        "Return": 12324,
+        "Vector": 2147484032,
+        "Bad": 8448
+      },
+      {
+        "Code": 3,
+        "Pc": 12328,
+        "Return": 12328,
+        "Vector": 2147484032,
+        "Bad": 8448
+      }
+    ]
+  },
+  {
+    "title": "TLB-ASID",
+    "Source": "li $t0,0x2101\nmtc0 $t0,EntryHi\nli $s0,5\nmtc0 $s0,Index\nli $s1,0x0b06\nmtc0 $s1,EntryLo\ntlbwi\nlui $t1,1\nmtc0 $t1,Status\nli $t0,0x2102\nmtc0 $t0,EntryHi\ntlbp\nmfc0 $t2,Index\nlw $t4,0x2100($zero)\n.kernel\nmfc0 $k0, Cause\nmfc0 $k1, EPC\naddiu $k1, $k1, 4\nmtc0 $k1, EPC\neret",
+    "cycles": [
+      19,
+      59
+    ],
+    "retired": 18,
+    "accesses": 0,
+    "exceptions": [
+      {
+        "Code": 2,
+        "Pc": 12340,
+        "Return": 12340,
+        "Vector": 2147483648,
+        "Bad": 8448
+      }
+    ]
+  },
+  {
+    "title": "TLB-global",
+    "Source": "li $t0,0x2101\nmtc0 $t0,EntryHi\nli $s0,5\nmtc0 $s0,Index\nli $s1,0x0b07\nmtc0 $s1,EntryLo\ntlbwi\nlui $t1,1\nmtc0 $t1,Status\nli $t0,0x2102\nmtc0 $t0,EntryHi\nsw $t0,0x2100($zero)\ntlbp\nmfc0 $t2,Index\nlw $t4,0x2100($zero)\n.kernel\nmfc0 $k0, Cause\nmfc0 $k1, EPC\naddiu $k1, $k1, 4\nmtc0 $k1, EPC\neret",
+    "cycles": [
+      15,
+      43
+    ],
+    "retired": 15,
+    "accesses": 2,
+    "exceptions": []
+  },
+  {
+    "title": "TLB-address-priority",
+    "Source": "lui $t0,1\nmtc0 $t0,Status\nlw $t2,0x1003($zero)\nsw $t0,0x1002($zero)\n.kernel\nmfc0 $k0, Cause\nmfc0 $k1, EPC\naddiu $k1, $k1, 4\nmtc0 $k1, EPC\neret",
+    "cycles": [
+      14,
+      48
+    ],
+    "retired": 12,
+    "accesses": 0,
+    "exceptions": [
+      {
+        "Code": 4,
+        "Pc": 12296,
+        "Return": 12296,
+        "Vector": 2147484032,
+        "Bad": 4099
+      },
+      {
+        "Code": 5,
+        "Pc": 12300,
+        "Return": 12300,
+        "Vector": 2147484032,
+        "Bad": 4098
+      }
+    ]
+  },
+  {
+    "title": "nested-EXL",
+    "Source": "li $s0,1\nsyscall\nli $v0,44\n.kernel\nbeq $s0,$zero,return\nli $s0,0\nbreak\nreturn: mfc0 $k0,EPC\naddiu $k0,$k0,4\nmtc0 $k0,EPC\neret",
+    "cycles": [
+      11,
+      31
+    ],
+    "retired": 9,
+    "accesses": 0,
+    "exceptions": [
+      {
+        "Code": 8,
+        "Pc": 12292,
+        "Return": 12292,
+        "Vector": 2147484032,
+        "Bad": 0
+      },
+      {
+        "Code": 9,
+        "Pc": 2147484040,
+        "Return": 12292,
+        "Vector": 2147484032,
+        "Bad": 0
+      }
+    ]
+  },
+  {
+    "title": "base-\u5199\u5165\u3001\u547D\u4E2D\u4E0E\u56DE\u8BFB",
+    "Source": ".wait 2\naddiu $t0, $zero, 32   # \u5B57\u8282\u5730\u5740 32\uFF0C\u5757\u9996\naddiu $t1, $zero, 21   # \u4E3A sw \u51C6\u5907\u6570\u636E\nsw    $t1, 0($t0)      # \u5199\u76F4\u8FBE \u002B \u5199\u5206\u914D\nlw    $t2, 0($t0)      # \u540C\u4E00\u4E2A\u5B57\u518D\u6B21\u8BFB\naddu  $s0, $t2, $t2   # \u4E24\u4E2A\u6E90\u90FD\u4F9D\u8D56\u4E0A\u4E00\u6761 lw\nsw    $s0, 4($t0)      # \u540C\u4E00\u5757\u7684\u76F8\u90BB\u5B57\nlw    $s1, 4($t0)\nbeq   $s0, $s1, done\naddiu $v0, $zero, -1   # \u5206\u652F\u6210\u7ACB\u65F6\u4E0D\u80FD\u5199\ndone: subu $v0, $s1, $t1",
+    "cycles": [
+      17,
+      25
+    ],
+    "retired": 9,
+    "accesses": 4,
+    "exceptions": []
+  },
+  {
+    "title": "base-\u8DDF\u8E2A addu \u7684\u8FDB\u4F4D",
+    "Source": ".wait 3\nlui   $t1, 0x7FFF     # \u9AD8 16 \u4F4D\nori   $t1, $t1, 0xFFFF\naddiu $t2, $zero, 1\naddu  $t0, $t1, $t2   # \u7ED3\u679C 0x80000000\uFF0Caddu \u4E0D\u89E6\u53D1\u6EA2\u51FA\u5F02\u5E38\nsw    $t0, 0($zero)\nlw    $s0, 0($zero)",
+    "cycles": [
+      12,
+      16
+    ],
+    "retired": 6,
+    "accesses": 2,
+    "exceptions": []
+  },
+  {
+    "title": "base-\u540C\u7EC4\u51B2\u7A81\u4E0E LRU",
+    "Source": ".wait 0\nlw $t0, 0($zero)\nlw $t1, 64($zero)\nlw $t2, 128($zero)\nlw $t3, 192($zero)\nlw $t4, 0($zero)       # \u5237\u65B0\u5730\u5740 0 \u7684\u6392\u540D\nlw $t5, 256($zero)     # \u6EE1\u7EC4\u540E\u9996\u6B21\u66FF\u6362\nlw $t6, 64($zero)\nlw $t7, 0($zero)",
+    "cycles": [
+      8,
+      12
+    ],
+    "retired": 8,
+    "accesses": 8,
+    "exceptions": []
+  },
+  {
+    "title": "base-\u8F6C\u53D1\u3001\u505C\u987F\u4E0E\u9519\u8BEF\u8DEF\u5F84",
+    "Source": ".wait 1\naddiu $t1,$zero,8\naddiu $t1,$t1,7\naddu  $s0,$t1,$t1\nsw    $s0,4($zero)\nlw    $t2,4($zero)\nsubu  $s1,$t2,$s0\nbeq   $s1,$zero,ok\nsw    $zero,4($zero)\naddiu $s2,$zero,1\nok: lw $v0,4($zero)",
+    "cycles": [
+      11,
+      18
+    ],
+    "retired": 8,
+    "accesses": 3,
+    "exceptions": []
+  },
+  {
+    "title": "base-\u5FAA\u73AF\u4E0E\u8D1F\u4F4D\u79FB",
+    "Source": ".wait 2\naddiu $t0,$zero,5\naddu  $s0,$zero,$zero\nsum: addu $s0,$s0,$t0\naddiu $t0,$t0,-1\nbne $t0,$zero,sum\nsw $s0, 124($zero)\nlw $v0,124($zero)",
+    "cycles": [
+      23,
+      36
+    ],
+    "retired": 19,
+    "accesses": 2,
+    "exceptions": []
+  },
+  {
+    "title": "base-\u8DF3\u8F6C\u3001\u8C03\u7528\u4E0E\u8FD4\u56DE",
+    "Source": ".wait 3\naddiu $a0,$zero,11\njal twice\naddiu $s0,$v0,1\nori $t0,$zero,0x3028\njalr $s1,$t0\naddu $s2,$v0,$s0\nj done\ntwice: addu $v0,$a0,$a0\njr $ra\nnop\nplus: addiu $v0,$v0,4\njr $s1\ndone: sw $s2,8($zero)",
+    "cycles": [
+      15,
+      25
+    ],
+    "retired": 12,
+    "accesses": 1,
+    "exceptions": []
+  },
+  {
+    "title": "base-\u6BD4\u8F83\u5668\u524D\u79FB\u5230 ID",
+    "Source": ".wait 0\naddiu $t0,$zero,9\nbeq $t0,$zero,end     # \u7B49 EX \u7684\u5199\u503C\uFF0C\u5206\u652F\u4E0D\u6210\u7ACB\nsw $t0,0($zero)\nlw $t1,0($zero)\nbeq $t1,$t0,ok       # \u7B49\u52A0\u8F7D\u7ED3\u679C\uFF0C\u4E24\u6B21\u6682\u505C\naddiu $v0,$zero,-1   # \u4E0D\u4F1A\u63D0\u4EA4\nok: addu $v0,$t1,$t0\nend: sw $v0,4($zero)",
+    "cycles": [
+      7,
+      15
+    ],
+    "retired": 7,
+    "accesses": 3,
+    "exceptions": []
+  },
+  {
+    "title": "base-lw \u5230 sw \u7684\u4E24\u6761\u8DEF\u5F84",
+    "Source": ".wait 1\naddiu $t0,$zero,16\nsw $t0,0($zero)\nlw $t1,0($zero)\nsw $t1,4($zero)      # \u4F7F\u7528 WB \u2192 MEM \u5199\u6570\u636E\u65C1\u8DEF\nlw $t2,4($zero)\nsw $t0,0($t2)        # \u5730\u5740\u5728 EX \u7EA7\u5C31\u9700\u8981\uFF0C\u6682\u505C\u4E00\u62CD\nlw $v0,16($zero)",
+    "cycles": [
+      13,
+      18
+    ],
+    "retired": 7,
+    "accesses": 6,
+    "exceptions": []
+  },
+  {
+    "title": "base-\u7ACB\u5373\u6570\u548C\u96F6\u53F7\u5BC4\u5B58\u5668",
+    "Source": ".wait 2\nlui   $t0,0x8001\nori   $t0,$t0,0xF123\naddiu $t1,$zero,-1\naddu  $s0,$t0,$t1\nsubu  $s1,$s0,$t0\naddu  $zero,$s1,$s1\naddiu $v0,$zero,1",
+    "cycles": [
+      7,
+      11
+    ],
+    "retired": 7,
+    "accesses": 0,
+    "exceptions": []
+  },
+  {
+    "title": "base-rom-window",
+    "Source": ".wait 3\nsw $t0,0($zero)\naddiu $t0,$t0,1\naddiu $t0,$t0,1\naddiu $t0,$t0,1\naddiu $t0,$t0,1\naddiu $t0,$t0,1\naddiu $t0,$t0,1\naddiu $t0,$t0,1\naddiu $t0,$t0,1\naddiu $t0,$t0,1\naddiu $t0,$t0,1\naddiu $t0,$t0,1\naddiu $t0,$t0,1\naddiu $t0,$t0,1\naddiu $t0,$t0,1\naddiu $t0,$t0,1\naddiu $t0,$t0,1\naddiu $t0,$t0,1\naddiu $t0,$t0,1\naddiu $t0,$t0,1\naddiu $t0,$t0,1\naddiu $t0,$t0,1\naddiu $t0,$t0,1\naddiu $t0,$t0,1\naddiu $t0,$t0,1\naddiu $t0,$t0,1\naddiu $t0,$t0,1\naddiu $t0,$t0,1\naddiu $t0,$t0,1\naddiu $t0,$t0,1\naddiu $t0,$t0,1\naddiu $t0,$t0,1",
+    "cycles": [
+      35,
+      39
+    ],
+    "retired": 32,
+    "accesses": 1,
+    "exceptions": []
+  },
+  {
+    "title": "base-redirect-at-31",
+    "Source": ".wait 0\nj last\nback: j exit\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nlast: beq $zero,$zero,back\nexit:",
+    "cycles": [
+      3,
+      9
+    ],
+    "retired": 3,
+    "accesses": 0,
+    "exceptions": []
+  },
+  {
+    "title": "base-load-to-jalr",
+    "Source": ".wait 1\nori $t0,$zero,0x3014\nsw $t0,24($zero)\nlw $t1,24($zero)\njalr $s0,$t1\nsw $zero,24($zero)\naddiu $t1,$s0,4",
+    "cycles": [
+      7,
+      14
+    ],
+    "retired": 5,
+    "accesses": 2,
+    "exceptions": []
+  },
+  {
+    "title": "base-never-write-zero",
+    "Source": ".wait 2\nlw $zero,0($zero)\nbeq $zero,$zero,go\nsw $zero,8($zero)\ngo: addiu $zero,$zero,2\nbeq $zero,$zero,end\naddiu $a0,$a0,1\nend: nop",
+    "cycles": [
+      7,
+      13
+    ],
+    "retired": 5,
+    "accesses": 1,
+    "exceptions": []
+  },
+  {
+    "title": "base-forward-newest",
+    "Source": ".wait 3\naddiu $t1,$zero,1\naddiu $t1,$zero,2\naddu $t2,$t1,$t1\nsw $t2,8($zero)\nlw $t2,8($zero)\nsw $t2,0($t2)\nlw $v0,4($zero)",
+    "cycles": [
+      19,
+      24
+    ],
+    "retired": 7,
+    "accesses": 4,
+    "exceptions": []
+  },
+  {
+    "title": "base-random0",
+    "Source": ".wait 0\naddiu 30,12,23039\nsubu 28,18,10\nlui 27,21163\nsw 0,428(zero)\naddiu 26,2,2295\nlw 7,3456(zero)\naddiu 27,16,-18716\nlui 18,13202\nori 10,8,16351\nlw 9,72(zero)\nsw 19,3228(zero)\nlui 26,13065\nlw 23,2344(zero)\nlw 31,832(zero)\nlui 5,54594\nsubu 9,16,15\nsw 2,3516(zero)\nlw 27,28(zero)\naddiu 27,4,13422\naddu 23,12,4\nsubu 11,16,20\naddu 19,31,6\nlw 27,1452(zero)\naddiu 5,13,14109\nori 27,19,6279\naddu 10,25,2",
+    "cycles": [
+      26,
+      30
+    ],
+    "retired": 26,
+    "accesses": 9,
+    "exceptions": []
+  },
+  {
+    "title": "base-random1",
+    "Source": ".wait 1\nlui 1,25881\nsubu 12,31,2\naddiu 19,19,5459\naddiu 27,20,21383\naddu 8,0,31\nsw 8,300(zero)\nsubu 10,9,9\nsubu 24,30,24\nlui 5,53168\nlui 9,61930\nsubu 1,12,13\naddiu 7,22,-8425\naddu 14,12,10\naddiu 1,17,5131\naddiu 18,30,-21920\naddiu 9,28,-19836\naddu 1,30,10\nori 26,25,26286\nlui 22,33205\nsw 2,936(zero)\naddu 17,2,2\nlui 4,58442\nlui 0,15877\naddiu 10,21,12379\naddiu 23,9,6603\nsubu 12,13,23",
+    "cycles": [
+      28,
+      32
+    ],
+    "retired": 26,
+    "accesses": 2,
+    "exceptions": []
+  },
+  {
+    "title": "base-random2",
+    "Source": ".wait 2\nlw 7,3088(zero)\nsw 5,4024(zero)\nlw 31,1152(zero)\naddiu 19,27,-20784\nlui 28,37489\nlw 11,2136(zero)\nlui 9,64755\naddiu 22,21,17907\naddiu 6,28,-21770\nori 25,1,29279\nlw 14,2708(zero)\nlui 26,42581\naddu 21,3,10\nori 15,3,54670\nsubu 30,6,10\nsubu 12,11,30\naddu 25,19,0\naddiu 31,1,-28550\nori 19,9,25830\nsubu 9,4,7\naddiu 8,28,-11618\naddiu 4,30,28941\naddiu 8,24,5845\nlw 14,1344(zero)\naddiu 30,16,19514\nlui 5,4390",
+    "cycles": [
+      38,
+      42
+    ],
+    "retired": 26,
+    "accesses": 6,
+    "exceptions": []
+  },
+  {
+    "title": "base-random3",
+    "Source": ".wait 3\nlw 29,3820(zero)\nsw 26,2584(zero)\nori 0,22,58087\nori 24,27,18543\nlui 30,46199\nsw 13,2680(zero)\nsw 17,2372(zero)\nsw 1,3264(zero)\nlw 3,3304(zero)\nlw 16,3568(zero)\naddiu 31,20,-944\nlui 12,40143\nlui 8,25879\naddiu 11,24,21976\nlw 7,2324(zero)\naddiu 12,15,-8799\naddiu 24,17,29149\nori 21,31,16965\nlui 9,44866\nlui 1,27711\naddu 1,19,11\nori 11,28,54043\nlui 1,10388\naddiu 1,15,12570\naddiu 3,6,10674\nori 13,26,32882",
+    "cycles": [
+      50,
+      54
+    ],
+    "retired": 26,
+    "accesses": 8,
+    "exceptions": []
+  },
+  {
+    "title": "base-random4",
+    "Source": ".wait 0\nlui 16,5658\naddu 23,31,15\naddiu 3,12,-6163\nlw 26,1784(zero)\naddu 18,21,19\nlui 29,19173\nsubu 27,14,1\naddiu 14,29,-1427\nlw 31,652(zero)\nsw 0,4(zero)\nlui 15,44844\nsubu 25,10,8\nlw 23,3824(zero)\naddiu 14,3,12981\nlui 11,30617\nsw 10,2708(zero)\nori 12,9,31199\nsubu 20,0,14\naddiu 4,10,-21909\naddiu 18,24,-18818\nsubu 6,26,17\nsw 0,1232(zero)\nsubu 28,14,13\nsubu 12,27,19\naddiu 25,5,3179\naddiu 29,5,16781",
+    "cycles": [
+      26,
+      30
+    ],
+    "retired": 26,
+    "accesses": 6,
+    "exceptions": []
+  },
+  {
+    "title": "base-random5",
+    "Source": ".wait 1\nsubu 21,11,12\naddiu 13,14,2700\naddiu 15,20,-12860\nsubu 7,24,31\nlui 21,43144\nsw 6,1096(zero)\nsubu 1,12,11\nlui 14,28414\naddiu 5,19,-1759\nlui 28,30169\nlui 25,25835\nsubu 4,30,12\nori 19,0,7992\nori 17,24,65312\nsw 24,2716(zero)\naddiu 25,3,-12509\nori 22,17,18863\nsubu 23,6,12\nlw 7,1748(zero)\nlw 21,584(zero)\nori 15,14,12547\nlui 10,31864\naddiu 8,23,-15705\nsubu 24,25,28\nori 23,2,1057\naddu 15,5,13",
+    "cycles": [
+      30,
+      34
+    ],
+    "retired": 26,
+    "accesses": 4,
+    "exceptions": []
+  },
+  {
+    "title": "base-random6",
+    "Source": ".wait 2\nlw 27,2588(zero)\nsw 28,1888(zero)\naddu 19,12,17\nlui 23,24187\nsw 14,2008(zero)\nsw 21,1688(zero)\nori 25,16,55223\naddu 2,27,20\naddiu 19,0,-28806\naddiu 12,31,27389\nlw 27,888(zero)\nori 7,31,22328\nlui 6,15778\nsubu 14,15,28\nsubu 10,19,11\naddiu 19,27,-10559\naddiu 14,15,-25509\nori 8,24,45142\naddu 28,20,5\nlw 29,1128(zero)\naddiu 5,24,3410\naddu 15,27,29\nlui 15,30505\nlw 5,2364(zero)\nlui 8,62198\naddiu 6,5,-31457",
+    "cycles": [
+      40,
+      44
+    ],
+    "retired": 26,
+    "accesses": 7,
+    "exceptions": []
+  },
+  {
+    "title": "base-random7",
+    "Source": ".wait 3\nlui 5,64006\nlui 8,23977\nori 18,30,3629\nlw 28,1232(zero)\nlui 13,26551\nsubu 3,14,12\naddiu 16,22,14506\nsubu 7,12,3\naddiu 22,20,-29113\nsw 25,188(zero)\nlui 18,51053\nsubu 23,27,5\naddiu 23,5,-16419\nsubu 16,4,5\nsw 0,3764(zero)\nlw 0,604(zero)\nlui 11,35628\naddiu 8,26,9869\naddiu 29,17,-258\nsw 16,1084(zero)\nsubu 23,9,29\naddiu 24,31,-27\naddu 8,15,18\naddu 25,11,23\nlw 20,1000(zero)\naddu 12,5,21",
+    "cycles": [
+      44,
+      48
+    ],
+    "retired": 26,
+    "accesses": 6,
+    "exceptions": []
+  }
+]

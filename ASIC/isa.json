@@ -1,0 +1,261 @@
+{
+  "profile": "ChipLab 课程核 · 32 位整数字",
+  "base": "0x00003000",
+  "sources": [
+    "CPU-rfinal(back_up).circ",
+    "CPU-Pipeline.circ（按 05-2 的 ID 比较、转发与暂停方案扩建）",
+    "Cache-LRU-课下底版.circ"
+  ],
+  "reference": "MIPS32 Architecture for Programmers, Volume II · MD00086, Revision 3.00 · 带延迟槽的版本",
+  "url": "https://pages.hmc.edu/harris/class/e155/11/MIPS32InstructionSet.pdf",
+  "instructions": [
+    {
+      "name": "addu",
+      "code": "SPECIAL / 21",
+      "behavior": "rd ← (rs + rt) mod 2³²，忽略带符号溢出。"
+    },
+    {
+      "name": "subu",
+      "code": "SPECIAL / 23",
+      "behavior": "rd ← (rs − rt) mod 2³²，忽略带符号溢出。"
+    },
+    {
+      "name": "addiu",
+      "code": "09",
+      "behavior": "符号扩展 16 位立即数，再与 rs 相加。U 表示不触发溢出异常。"
+    },
+    {
+      "name": "ori",
+      "code": "0D",
+      "behavior": "立即数零扩展后按位或。"
+    },
+    {
+      "name": "lui",
+      "code": "0F",
+      "behavior": "立即数放入高 16 位，低 16 位补零。"
+    },
+    {
+      "name": "lw",
+      "code": "23",
+      "behavior": "基址加符号扩展偏移，读一个 32 位字写入 rt。"
+    },
+    {
+      "name": "sw",
+      "code": "2B",
+      "behavior": "基址加符号扩展偏移，写入 rt 的一个完整字。"
+    },
+    {
+      "name": "beq",
+      "code": "04",
+      "behavior": "相等时转向 PC + 4 + 4 × sign_extend(imm16)。"
+    },
+    {
+      "name": "bne",
+      "code": "05",
+      "behavior": "不等时转向 PC + 4 + 4 × sign_extend(imm16)。"
+    },
+    {
+      "name": "j",
+      "code": "02",
+      "behavior": "目标取当前 PC 高 4 位、26 位目标、两个 0 的拼接。"
+    },
+    {
+      "name": "jal",
+      "code": "03",
+      "behavior": "转向同 j，链接寄存器 $ra 取得 PC + 4。"
+    },
+    {
+      "name": "jr",
+      "code": "SPECIAL / 08",
+      "behavior": "跳转到 rs。"
+    },
+    {
+      "name": "jalr",
+      "code": "SPECIAL / 09",
+      "behavior": "跳转到 rs 的旧值，rd 取得 PC + 4。省略 rd 时汇编器默认 $ra。"
+    }
+  ],
+  "differences": [
+    {
+      "topic": "控制转移",
+      "course": "条件满足后直接转向目标。流水线在 ID 确定转移，丢弃已经进入 IF 的错误指令。",
+      "standard": "本对照版本有分支延迟槽，分支或跳转后的指令通常仍会执行。"
+    },
+    {
+      "topic": "链接地址",
+      "course": "jal、jalr 保存 PC + 4。",
+      "standard": "带延迟槽的 jal、jalr 保存 PC + 8。用 jalr 时，建议按规范让 rd 与 rs 不同。"
+    },
+    {
+      "topic": "跳转高位",
+      "course": "底版 NPC 分线器把输入 PC[31:28] 直接接到跳转地址高位。",
+      "standard": "取 PC + 4 的高 4 位。在 256 MiB 边界前最后一个字才会体现差异，课程窗口不跨这个边界。"
+    },
+    {
+      "topic": "取指与复位",
+      "course": "从 0x3000 开始。IM 用地址位 [6:2] 选 32 个字。实际封装为可串行装载的 1,024 个状态位。",
+      "standard": "程序大小、复位入口与存储器组织属于本项目的实现选择。这里没有实现完整的 MIPS 启动环境。"
+    },
+    {
+      "topic": "访存和地址错",
+      "course": "原版 DM 用 [6:2]，联机主存用 [11:2]。地址截短会产生别名，低两位不参加字选择。",
+      "standard": "带地址异常的 MIPS32 对未对齐的普通 lw、sw 报 AdEL、AdES。基础课程核不触发此异常。"
+    },
+    {
+      "topic": "零寄存器",
+      "course": "$zero 永远为 0。通用寄存器堆有三读两写端口，两个端口同时写同一非零寄存器时第二端口优先。",
+      "standard": "$zero 的行为相同。额外端口和仲裁规则是底版内部结构，不是 ISA 指令。"
+    },
+    {
+      "topic": "空指令与保留编码",
+      "course": "全 0 作为 nop。move 和单指令 li 由汇编器展开。可加载原始 .word，非支持编码按底版组合电路运行。",
+      "standard": "全 0 对应 sll $zero,$zero,0。未实现其余移位、保留指令异常和完整 MIPS32 指令集。"
+    },
+    {
+      "topic": "Cache 与 RAM",
+      "course": "4 组 × 4 路 × 16 B，256 B 数据容量，LRU、写直达、写分配。4 KiB 主存按四个 256 字 bank 提供数据。基础模式命中与缺失均一拍完成。",
+      "standard": "本实现遵循课程存储器接口，没有把它的停顿或延时当成 MIPS32 规范。"
+    },
+    {
+      "topic": "结束条件",
+      "course": "控制台在最后一条有效指令离开后停拍。未对齐或超出装载区的取指不视为有效提交。",
+      "standard": "这是教学控制台定义的运行边界。硅核没有因程序行数而停机的指令。"
+    },
+    {
+      "topic": "特权功能",
+      "course": "本对照限定于原版单周期与其五级扩建的直接运行路径。",
+      "standard": "基础核没有声称实现完整的 CP0、特权指令、异常优先级、虚拟存储与操作系统接口。"
+    }
+  ],
+  "notes": [
+    "编码为十六进制，SPECIAL 的第二段为 funct。",
+    "汇编输入的立即数可用 16 位位型表示，例如 addiu 的 0xffff 按 −1 参与运算。",
+    "外部输入 im_load=1 时，保持复位并从字 31 的最高位起串行装入，写完字 0 的最低位后释放装载和复位。"
+  ],
+  "system": {
+    "profile": "ChipLab 系统扩展 · 课程核加 12 条硬件指令",
+    "reference": "MIPS32 Architecture for Programmers, Volume III · MD00090 · Revision 2.50",
+    "url": "https://courses.cs.vt.edu/cs2506/Fall2016/MIPSDocs/MD00090-2B-MIPS32PRA-AFP-02.50.pdf",
+    "sources": [
+      "05-3 · 例外和中断",
+      "08 · 存储层次与地址转换",
+      "Single-System.circ",
+      "Pipeline-System.circ"
+    ],
+    "instructions": [
+      {
+        "name": "add",
+        "code": "SPECIAL / 20",
+        "behavior": "rd ← rs + rt，溢出报 Ov，取消写回。"
+      },
+      {
+        "name": "sub",
+        "code": "SPECIAL / 22",
+        "behavior": "rd ← rs − rt，溢出报 Ov。"
+      },
+      {
+        "name": "addi",
+        "code": "08",
+        "behavior": "立即数符号扩展。有符号溢出时不写 rt。"
+      },
+      {
+        "name": "syscall",
+        "code": "SPECIAL / 0C",
+        "behavior": "产生 Sys 异常，ExcCode = 8。"
+      },
+      {
+        "name": "break",
+        "code": "SPECIAL / 0D",
+        "behavior": "产生 Bp 异常，ExcCode = 9。调试器的软件断点只暂停模拟。"
+      },
+      {
+        "name": "mfc0",
+        "code": "10 / rs=00",
+        "behavior": "将 sel=0 的受支持 CP0 寄存器读入 rt。"
+      },
+      {
+        "name": "mtc0",
+        "code": "10 / rs=04",
+        "behavior": "将 rt 写入指定的可写字段。汇编器拒绝向只读寄存器写入，硬件忽略此类写入。"
+      },
+      {
+        "name": "eret",
+        "code": "42000018",
+        "behavior": "清 EXL，跳到 EPC。若正在处理中断，同时确认该路请求。"
+      },
+      {
+        "name": "tlbp",
+        "code": "42000008",
+        "behavior": "用 EntryHi 探测 DTLB。命中返回索引，未命中置 Index[31]。"
+      },
+      {
+        "name": "tlbr",
+        "code": "42000001",
+        "behavior": "按 Index[2:0] 读取一项到 EntryHi、EntryLo。"
+      },
+      {
+        "name": "tlbwi",
+        "code": "42000002",
+        "behavior": "按 Index 写入。为使记录可查，请让 Index[1:0] 与 EntryHi[9:8] 一致。"
+      },
+      {
+        "name": "tlbwr",
+        "code": "42000006",
+        "behavior": "用 EntryHi 选组。先写未占用路，两路都占用时写 LRU 路。"
+      }
+    ],
+    "differences": [
+      {
+        "topic": "保留课程语义",
+        "course": "继承基础核的控制转移和链接地址，增加取指、字读写的对齐检查。未实现的操作码或功能码产生 RI。部分指令的保留字段没有逐位强制检查。",
+        "standard": "这里对照带分支延迟槽的版本。系统扩展仍未覆盖完整的指令和特权架构。"
+      },
+      {
+        "topic": "指令存储",
+        "course": "起点 0x3000。IM 共 64 字，低 32 字放用户代码，高 32 字为共享处理程序。地址位 31 和 [6:2] 选字。",
+        "standard": "中断向量、异常向量和内存段的标准映射取决于架构版本、配置与特权状态。项目没有启动 ROM 或完整段映射。"
+      },
+      {
+        "topic": "异常入口",
+        "course": "普通入口 0x80000180，首次数据 TLB 未命中 0x80000000，中断 0xBFC00400。三个入口映到同一段 .kernel。同步异常保存出错 PC，中断在提交边界保存下一 PC。EXL 已置位时保留 EPC。",
+        "standard": "未实现 BEV、EBase、ERL、ErrorEPC、BD 及影子寄存器组。没有延迟槽时也无需回退到分支 PC。"
+      },
+      {
+        "topic": "中断和屏蔽",
+        "course": "Status 复位为 0xFC01，IE[0]、EXL[1]、IM[15:10]。IP7 优先于 IP6，依次至 IP2。请求锁存至处理它的 eret，同拍到达的新请求保留。",
+        "standard": "硬件应答方式取决于外设与中断控制器。此处 eret 联动设备确认是课堂实验约定，未实现软件 IP 和完整定时器寄存器。"
+      },
+      {
+        "topic": "系统寄存器",
+        "course": "只提供 Index、EntryLo、BadVAddr、EntryHi、Status、Cause、EPC 和 PRId。Cause[6:2] 记异常码，[15:10] 记待处理中断。PRId 固定为本机标识 0x101。",
+        "standard": "只有部分字段，sel 固定为 0。没有协处理器访问权限检查、调试寄存器或特权级切换。"
+      },
+      {
+        "topic": "数据侧 MMU",
+        "course": "Status[16] 是自定的 VM 使能。32 位虚拟地址通过 8 项 DTLB 转到 12 位物理地址。256 B 页，4 组 2 路，ASID 8 位。旁路直接取低 12 位。",
+        "standard": "与标准中成对的 EntryLo0 和 EntryLo1、PageMask 和分段权限模型不同。IM 不翻译，也没有硬件页表遍历。"
+      },
+      {
+        "topic": "页表项",
+        "course": "EntryHi[31:8] 是虚页号，低 8 位为 ASID。EntryLo[11:8] 是物理页号，[2:0] 分别是 D、V、G。额外的占用位区分未命中与无效。重复标签优先路 0。",
+        "standard": "字段布局专用于 4 KiB 教学 RAM。有效页只读时写入报 Mod。未实现标准缓存一致性属性。"
+      },
+      {
+        "topic": "替换",
+        "course": "Index[2] 选路，[1:0] 选组。tlbwr 使用空路优先和组内 LRU，tlbwi 按索引写。",
+        "standard": "规范中的 TLBWR 取 Random 索引并考虑 Wired 范围。这里没有 Random 或 Wired 寄存器。"
+      },
+      {
+        "topic": "总线与提交",
+        "course": "系统版只用联机存储。请求在 valid 和 ready 同时为 1 的上升沿被接受。等待期间保留流水状态。W 提交触发的中断优先于较年轻的 M 级异常。",
+        "standard": "ready/valid、固定的等待拍数以及 M 级特权指令串行化是本实现的微体系结构选择。"
+      }
+    ],
+    "notes": [
+      ".kernel 将代码分成两个最多各 32 字的段。装载时保持复位，先串行移入字 63 的最高位，最后移入字 0 的最低位。",
+      ".irq 3, IP7, IP5 在第 3 次提交时请求两路中断，.wait 2 给每次数据访问增加两个等待拍。两者配置硬件输入，不占指令存储。",
+      "外部 hw_irq[5:0] 和 bus_busy 按同步数字输入处理，须满足建立和保持时间。当前不建模异步输入亚稳态。",
+      "发生同步异常时，修正故障后直接 eret 可重试。若决定跳过故障指令，处理程序须将 EPC 加 4 并写回后再返回。"
+    ]
+  }
+}

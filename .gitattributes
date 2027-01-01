@@ -1,0 +1,20 @@
+* text=auto eol=lf
+*.gz -text
+*.glb -text
+*.png -text
+*.ico -text
+*.circ -text
+# These files are compared to the byte content of the desktop archive.
+ASIC/isa.json -text
+verification/switch-checks.txt -text
+verification/desktop-win-x64.json -text
+verification/release-prep/check_release.py -text
+verification/release-prep/release_io.py -text
+
+# Preserve compiler source checksums and upstream license bytes on every checkout.
+Native/**/*.cs -text
+Native/**/*.csproj -text
+Native/**/*.props -text
+Native/**/*.xaml -text
+Native/**/*.manifest -text
+LICENSES/*.txt -text

@@ -1,0 +1,512 @@
+[
+  {
+    "title": "IP2\u20267 \u00B7 simultaneous priority",
+    "Source": "li $t0, 42\naddiu $t1, $zero, 24\nsw $t0, 0($t1)\nlw $v0, 0($t1)\naddu $v1, $v0, $t0\naddiu $s1, $s1, 1\naddiu $s2, $s2, 2\naddiu $s3, $s3, 3\naddiu $s4, $s4, 4\n.kernel\nmfc0 $k0, Cause\nmfc0 $k1, EPC\naddiu $s0, $s0, 1\neret",
+    "cycles": [
+      33,
+      115
+    ],
+    "retired": 33,
+    "accesses": 2,
+    "exceptions": [
+      {
+        "Code": 0,
+        "Pc": 12292,
+        "Return": 12292,
+        "Vector": 3217032192,
+        "Bad": 0
+      },
+      {
+        "Code": 0,
+        "Pc": 12296,
+        "Return": 12296,
+        "Vector": 3217032192,
+        "Bad": 0
+      },
+      {
+        "Code": 0,
+        "Pc": 12300,
+        "Return": 12300,
+        "Vector": 3217032192,
+        "Bad": 0
+      },
+      {
+        "Code": 0,
+        "Pc": 12304,
+        "Return": 12304,
+        "Vector": 3217032192,
+        "Bad": 0
+      },
+      {
+        "Code": 0,
+        "Pc": 12308,
+        "Return": 12308,
+        "Vector": 3217032192,
+        "Bad": 0
+      },
+      {
+        "Code": 0,
+        "Pc": 12312,
+        "Return": 12312,
+        "Vector": 3217032192,
+        "Bad": 0
+      }
+    ],
+    "stimuli": [
+      {
+        "cycles": 33,
+        "stalls": 0,
+        "traps": 6,
+        "transfers": 2,
+        "inputs": [
+          {
+            "cycle": 1,
+            "irq": 63,
+            "busy": false
+          }
+        ]
+      },
+      {
+        "cycles": 115,
+        "stalls": 0,
+        "traps": 6,
+        "transfers": 2,
+        "inputs": [
+          {
+            "cycle": 1,
+            "irq": 63,
+            "busy": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "timer and pin on the same edge",
+    "Source": ".irq 1, IP6\nli $t0, 42\naddiu $t1, $zero, 24\nsw $t0, 0($t1)\nlw $v0, 0($t1)\naddu $v1, $v0, $t0\naddiu $s1, $s1, 1\naddiu $s2, $s2, 2\naddiu $s3, $s3, 3\naddiu $s4, $s4, 4\n.kernel\nmfc0 $k0, Cause\nmfc0 $k1, EPC\naddiu $s0, $s0, 1\neret",
+    "cycles": [
+      21,
+      65
+    ],
+    "retired": 21,
+    "accesses": 2,
+    "exceptions": [
+      {
+        "Code": 0,
+        "Pc": 12292,
+        "Return": 12292,
+        "Vector": 3217032192,
+        "Bad": 0
+      },
+      {
+        "Code": 0,
+        "Pc": 12296,
+        "Return": 12296,
+        "Vector": 3217032192,
+        "Bad": 0
+      },
+      {
+        "Code": 0,
+        "Pc": 12300,
+        "Return": 12300,
+        "Vector": 3217032192,
+        "Bad": 0
+      }
+    ],
+    "stimuli": [
+      {
+        "cycles": 21,
+        "stalls": 0,
+        "traps": 3,
+        "transfers": 2,
+        "inputs": [
+          {
+            "cycle": 1,
+            "irq": 6,
+            "busy": false
+          }
+        ]
+      },
+      {
+        "cycles": 65,
+        "stalls": 0,
+        "traps": 3,
+        "transfers": 2,
+        "inputs": [
+          {
+            "cycle": 5,
+            "irq": 6,
+            "busy": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "busy \u00B7 hold, release, no repeated transaction",
+    "Source": ".wait 1\nli $t0, 42\naddiu $t1, $zero, 24\nsw $t0, 0($t1)\nlw $v0, 0($t1)\naddu $v1, $v0, $t0\naddiu $s1, $s1, 1\naddiu $s2, $s2, 2\naddiu $s3, $s3, 3\naddiu $s4, $s4, 4\n.kernel\nmfc0 $k0, Cause\nmfc0 $k1, EPC\naddiu $s0, $s0, 1\neret",
+    "cycles": [
+      17,
+      22
+    ],
+    "retired": 9,
+    "accesses": 2,
+    "exceptions": [],
+    "stimuli": [
+      {
+        "cycles": 17,
+        "stalls": 8,
+        "traps": 0,
+        "transfers": 2,
+        "inputs": [
+          {
+            "cycle": 3,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 4,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 5,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 6,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 8,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 9,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 10,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 11,
+            "irq": 0,
+            "busy": true
+          }
+        ]
+      },
+      {
+        "cycles": 22,
+        "stalls": 8,
+        "traps": 0,
+        "transfers": 2,
+        "inputs": [
+          {
+            "cycle": 6,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 7,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 8,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 9,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 11,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 12,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 13,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 14,
+            "irq": 0,
+            "busy": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "IRQ during an outstanding store",
+    "Source": ".wait 2\nli $t0, 42\naddiu $t1, $zero, 24\nsw $t0, 0($t1)\nlw $v0, 0($t1)\naddu $v1, $v0, $t0\naddiu $s1, $s1, 1\naddiu $s2, $s2, 2\naddiu $s3, $s3, 3\naddiu $s4, $s4, 4\n.kernel\nmfc0 $k0, Cause\nmfc0 $k1, EPC\naddiu $s0, $s0, 1\neret",
+    "cycles": [
+      17,
+      35
+    ],
+    "retired": 13,
+    "accesses": 2,
+    "exceptions": [
+      {
+        "Code": 0,
+        "Pc": 12300,
+        "Return": 12300,
+        "Vector": 3217032192,
+        "Bad": 0
+      }
+    ],
+    "stimuli": [
+      {
+        "cycles": 17,
+        "stalls": 4,
+        "traps": 1,
+        "transfers": 2,
+        "inputs": [
+          {
+            "cycle": 4,
+            "irq": 8,
+            "busy": false
+          }
+        ]
+      },
+      {
+        "cycles": 35,
+        "stalls": 4,
+        "traps": 1,
+        "transfers": 2,
+        "inputs": [
+          {
+            "cycle": 7,
+            "irq": 8,
+            "busy": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "pending request while IE=0",
+    "Source": "li $s5,0xfc00\nmtc0 $s5,Status\nli $s5,0xfc01\nmtc0 $s5,Status\nli $t0, 42\naddiu $t1, $zero, 24\nsw $t0, 0($t1)\nlw $v0, 0($t1)\naddu $v1, $v0, $t0\naddiu $s1, $s1, 1\naddiu $s2, $s2, 2\naddiu $s3, $s3, 3\naddiu $s4, $s4, 4\n.kernel\nmfc0 $k0, Cause\nmfc0 $k1, EPC\naddiu $s0, $s0, 1\neret",
+    "cycles": [
+      21,
+      55
+    ],
+    "retired": 21,
+    "accesses": 2,
+    "exceptions": [
+      {
+        "Code": 0,
+        "Pc": 12304,
+        "Return": 12304,
+        "Vector": 3217032192,
+        "Bad": 0
+      },
+      {
+        "Code": 0,
+        "Pc": 12308,
+        "Return": 12308,
+        "Vector": 3217032192,
+        "Bad": 0
+      }
+    ],
+    "stimuli": [
+      {
+        "cycles": 21,
+        "stalls": 0,
+        "traps": 2,
+        "transfers": 2,
+        "inputs": [
+          {
+            "cycle": 3,
+            "irq": 33,
+            "busy": false
+          }
+        ]
+      },
+      {
+        "cycles": 55,
+        "stalls": 0,
+        "traps": 2,
+        "transfers": 2,
+        "inputs": [
+          {
+            "cycle": 6,
+            "irq": 33,
+            "busy": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "busy beyond fixed latency \u00B7 pending IP7",
+    "Source": ".wait 3\nli $t0, 42\naddiu $t1, $zero, 24\nsw $t0, 0($t1)\nlw $v0, 0($t1)\naddu $v1, $v0, $t0\naddiu $s1, $s1, 1\naddiu $s2, $s2, 2\naddiu $s3, $s3, 3\naddiu $s4, $s4, 4\n.kernel\nmfc0 $k0, Cause\nmfc0 $k1, EPC\naddiu $s0, $s0, 1\neret",
+    "cycles": [
+      25,
+      43
+    ],
+    "retired": 13,
+    "accesses": 2,
+    "exceptions": [
+      {
+        "Code": 0,
+        "Pc": 12300,
+        "Return": 12300,
+        "Vector": 3217032192,
+        "Bad": 0
+      }
+    ],
+    "stimuli": [
+      {
+        "cycles": 25,
+        "stalls": 12,
+        "traps": 1,
+        "transfers": 2,
+        "inputs": [
+          {
+            "cycle": 3,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 4,
+            "irq": 32,
+            "busy": true
+          },
+          {
+            "cycle": 5,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 6,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 7,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 8,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 14,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 15,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 16,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 17,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 18,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 19,
+            "irq": 0,
+            "busy": true
+          }
+        ]
+      },
+      {
+        "cycles": 43,
+        "stalls": 12,
+        "traps": 1,
+        "transfers": 2,
+        "inputs": [
+          {
+            "cycle": 6,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 7,
+            "irq": 32,
+            "busy": true
+          },
+          {
+            "cycle": 8,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 9,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 10,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 11,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 30,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 31,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 32,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 33,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 34,
+            "irq": 0,
+            "busy": true
+          },
+          {
+            "cycle": 35,
+            "irq": 0,
+            "busy": true
+          }
+        ]
+      }
+    ]
+  }
+]

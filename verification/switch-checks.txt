@@ -1,0 +1,62 @@
+MOS Buffer       4 devices   2 isolated conditions  signature 00000002
+MOS Invert       2 devices   2 isolated conditions  signature 00000001
+MOS And          6 devices   4 isolated conditions  signature 00000008
+MOS Or           8 devices   4 isolated conditions  signature 0000000E
+MOS Xor         16 devices   4 isolated conditions  signature 00000006
+MOS Mux         14 devices   8 isolated conditions  signature 000000CA
+MOS Nand         4 devices   4 isolated conditions  signature 00000007
+MOS Nor         10 devices   4 isolated conditions  signature 00000001
+MOS FlipFlop    60 devices  32 isolated conditions  signature 0B0F0800
+PASS cell-level switch connectivity, ideal rails, non-floating outputs, P/N states, all transistor channels exercised in isolation.
+PASS original Logisim vs. cpu CMOS: 336 clocks × 2606 terminal buses, 9361474 known bit observations, X=1420430, E=0; 0 mismatched port samples on 0 clocks.
+AUDIT cpu 10,186,942 MOS · 10,186,942 terminal maps · 2,469,986 channels in both states in the reference runs
+PASS original Logisim vs. pipe CMOS: 336 clocks × 3695 terminal buses, 12959324 known bit observations, X=173236, E=0; 0 mismatched port samples on 0 clocks.
+AUDIT pipe 10,234,216 MOS · 10,234,216 terminal maps · 2,501,790 channels in both states in the reference runs
+PASS original Logisim vs. cache CMOS: 131 clocks × 4508 terminal buses, 4751501 known bit observations, X=2227, E=0; 0 mismatched port samples on 0 clocks.
+AUDIT cache 9,934,116 MOS · 9,934,116 terminal maps · 2,473,242 channels in both states in the reference runs
+MOS Buffer       4 devices   2 isolated conditions  signature 00000002
+MOS Invert       2 devices   2 isolated conditions  signature 00000001
+MOS And          6 devices   4 isolated conditions  signature 00000008
+MOS Or           8 devices   4 isolated conditions  signature 0000000E
+MOS Xor         16 devices   4 isolated conditions  signature 00000006
+MOS Mux         14 devices   8 isolated conditions  signature 000000CA
+MOS Nand         4 devices   4 isolated conditions  signature 00000007
+MOS Nor         10 devices   4 isolated conditions  signature 00000001
+MOS FlipFlop    60 devices  32 isolated conditions  signature 0B0F0800
+PASS cell-level switch connectivity, ideal rails, non-floating outputs, P/N states, all transistor channels exercised in isolation.
+ cpu 写入、命中与回读: 9 insns, 9 clocks, 3/4 hits
+ cpu 跟踪 addu 的进位: 6 insns, 6 clocks, 1/2 hits
+ cpu 同组冲突与 LRU: 8 insns, 8 clocks, 2/8 hits
+ cpu 转发、停顿与错误路径: 8 insns, 8 clocks, 2/3 hits
+ cpu 循环与负位移: 19 insns, 19 clocks, 1/2 hits
+ cpu 跳转、调用与返回: 12 insns, 12 clocks, 0/1 hits
+ cpu 比较器前移到 ID: 7 insns, 7 clocks, 2/3 hits
+ cpu lw 到 sw 的两条路径: 7 insns, 7 clocks, 4/6 hits
+ cpu 立即数和零号寄存器: 7 insns, 7 clocks, 0/0 hits
+ cpu rom-window: 32 insns, 32 clocks, 0/1 hits
+ cpu redirect-at-31: 3 insns, 3 clocks, 0/0 hits
+ cpu load-to-jalr: 5 insns, 5 clocks, 1/2 hits
+ cpu never-write-zero: 5 insns, 5 clocks, 0/1 hits
+ cpu forward-newest: 7 insns, 7 clocks, 3/4 hits
+ cpu unaligned-jr: 2 insns, 2 clocks, 0/0 hits
+PASS Single 23 programs, 345 clocks, every retired PC/IR + all 32 registers, all 1024 words and bit-identical reverse execution
+Full binding cpu: 10,186,942 devices / 2,547,760 changed / 681 low + high samples
+ pipe 写入、命中与回读: 9 insns, 17 clocks, 3/4 hits
+ pipe 跟踪 addu 的进位: 6 insns, 10 clocks, 1/2 hits
+ pipe 同组冲突与 LRU: 8 insns, 12 clocks, 2/8 hits
+ pipe 转发、停顿与错误路径: 8 insns, 15 clocks, 2/3 hits
+ pipe 循环与负位移: 19 insns, 32 clocks, 1/2 hits
+ pipe 跳转、调用与返回: 12 insns, 22 clocks, 0/1 hits
+ pipe 比较器前移到 ID: 7 insns, 15 clocks, 2/3 hits
+ pipe lw 到 sw 的两条路径: 7 insns, 12 clocks, 4/6 hits
+ pipe 立即数和零号寄存器: 7 insns, 11 clocks, 0/0 hits
+ pipe rom-window: 32 insns, 36 clocks, 0/1 hits
+ pipe redirect-at-31: 3 insns, 9 clocks, 0/0 hits
+ pipe load-to-jalr: 5 insns, 12 clocks, 1/2 hits
+ pipe never-write-zero: 5 insns, 11 clocks, 0/1 hits
+ pipe forward-newest: 7 insns, 12 clocks, 3/4 hits
+ pipe unaligned-jr: 2 insns, 7 clocks, 0/0 hits
+PASS Pipeline 23 programs, 473 clocks, every retired PC/IR + all 32 registers, all 1024 words and bit-identical reverse execution
+Full binding pipe: 10,234,216 devices / 2,580,514 changed / 809 low + high samples
+PASS Cache: 4096 transactions, 1024 word addresses, complementary patterns, independent LRU and modulo-1024 counters
+Full binding cache: 9,934,116 devices / 4,116,012 changed / 4227 low + high samples

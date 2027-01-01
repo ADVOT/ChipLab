@@ -1,0 +1,7 @@
+<Project>
+  <!-- Keep source locations useful without publishing a developer's home directory.
+       Apply the same mapping when someone builds the matching source archive. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' and '$(PathMap)' == ''">
+    <PathMap>$(MSBuildThisFileDirectory)=/_/ChipLab/Native/</PathMap>
+  </PropertyGroup>
+</Project>

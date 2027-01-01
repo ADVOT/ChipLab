@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>ChipLab</AssemblyName>
+    <RootNamespace>ChipLab.Desktop</RootNamespace>
+    <Product>ChipLab · 计算机组成实验室</Product>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon Condition="Exists('ChipLab.ico')">ChipLab.ico</ApplicationIcon>
+    <DebugType>embedded</DebugType>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Include="..\Renderer\ChipLab.Volume.dll">
+      <Link>ChipLab.Volume.dll</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Silicon\materials.json">
+      <Link>Silicon\materials.json</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <ProjectReference Include="..\Course\ChipLab.Course.csproj" />
+    <ProjectReference Include="..\Layout\ChipLab.Layout.csproj" />
+    <ProjectReference Include="..\Engine\ChipLab.Engine.csproj" />
+    <Content Include="..\Models\*.png;..\Models\*.circ;..\Models\*.vectors.gz;..\Models\cpu.json;..\Models\lru.json;..\Models\pipe.json;..\Models\wired.json;..\Models\wired.binding.json;..\Models\blocks.json;..\Models\blocks.binding.json;..\Models\soc.json;..\Models\soc.binding.json;..\Models\pipex.json;..\Models\corex.json">
+      <Link>Models\%(Filename)%(Extension)</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Models\Schematics\**\*.png;..\Models\Schematics\**\tiles.json">
+      <Link>Models\Schematics\%(RecursiveDir)%(Filename)%(Extension)</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Silicon\*.die.gz;..\Silicon\*.magic.gz;..\Silicon\*.rc;..\Silicon\*.delay.gz;..\Silicon\*.sta.gz;..\Silicon\*.jumper.json;..\Silicon\*.notch.json;..\Silicon\*.eco.json;..\Silicon\*.ports.json;..\Silicon\*.probe.json;..\Silicon\*.carrier.json;..\Silicon\stack.json;..\Silicon\*.pex.gz;..\Silicon\*.slice.gz">
+      <Link>Silicon\%(Filename)%(Extension)</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\Evidence\*.gz;..\Evidence\*.json;..\Evidence\*.overview.png">
+      <Link>Evidence\%(Filename)%(Extension)</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\ASIC\isa.json">
+      <Link>Evidence\isa.json</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\verification\switch-checks.txt">
+      <Link>Evidence\switch-checks.txt</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\assets\board.glb">
+      <Link>Models\board.glb</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Logisim\WiredSheet.cs" Link="WiredSheet.cs" />
+  </ItemGroup>
+</Project>

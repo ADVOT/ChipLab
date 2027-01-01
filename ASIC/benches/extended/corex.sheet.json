@@ -1,0 +1,49 @@
+{
+  "sheet": "Single-System.circ",
+  "sha256": "102957ca966bea6244a0db9ae3077c9085f55067fcf53357eba48b2270d1a934",
+  "rtl": "4f258f2fbe5b1f271429ee1ea9007bb7fcbc189ab44624d64f606befd0b8ed96",
+  "fabric": "cc0fd1d99b489ee39b68162858b30791c0f274d58b9b6fe0f882d900a5a15fc7",
+  "boundary": "90ed8e093a6b3820ac280cb93035dd6246d7d9f4cf9a9aaa7a64141aa54b16fe",
+  "vectors": "717de4b18d3bcf19fc2ee327f5d4568c979e0df43ef6dcb4d848a2c199b4bf07",
+  "terminals": "dbaf34311fec87327ab6425407e336c3ff24bbf1bb53e09b90a08dccef1ac872",
+  "inputBits": 299,
+  "outputBits": 265,
+  "gates": 3148,
+  "sections": [
+    {
+      "name": "PrivDecode",
+      "y": 1360,
+      "count": 1178
+    },
+    {
+      "name": "DTLB",
+      "y": 6880,
+      "count": 1104
+    },
+    {
+      "name": "Exceptions",
+      "y": 12040,
+      "count": 46
+    },
+    {
+      "name": "DataBus",
+      "y": 12520,
+      "count": 68
+    },
+    {
+      "name": "Interrupts",
+      "y": 13000,
+      "count": 211
+    },
+    {
+      "name": "CP0",
+      "y": 14200,
+      "count": 365
+    },
+    {
+      "name": "Retirement",
+      "y": 16120,
+      "count": 176
+    }
+  ]
+}
